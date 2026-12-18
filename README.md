@@ -107,7 +107,7 @@ None.
       vars_files:
         - vars/main.yml
       roles:
-        - geerlingguy.security
+        - klemens-starybrat.security
 
 *Inside `vars/main.yml`*:
 
