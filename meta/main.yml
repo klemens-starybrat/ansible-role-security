@@ -6,17 +6,18 @@ galaxy_info:
   author: klemens-starybrat
   description: Security software installation and configuration.
   license: "license (MIT)"
-  min_ansible_version: "2.10"
+  min_ansible_version: "2.14"
   platforms:
-    - name: Fedora
-      versions:
-        - all
     - name: Debian
       versions:
-        - all
+        - trixie
+    - name: EL
+      versions:
+        - "9"
     - name: Ubuntu
       versions:
-        - all
+        - noble
+        - resolute
   galaxy_tags:
     - system
     - security
