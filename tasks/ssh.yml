@@ -30,6 +30,13 @@
   when: security_ssh_allowed_users | length > 0 #TODO: improve idempotency
   notify: restart ssh
 
+- name: Remove the list of allowed ssh users when it is empty.
+  ansible.builtin.file:
+    path: "{{ security_ssh_config_path }}/01-ansible-ssh-users.conf"
+    state: absent
+  when: security_ssh_allowed_users | length == 0
+  notify: restart ssh
+
 - name: Add configured groups allowed to connect over ssh
   ansible.builtin.lineinfile:
     dest: "{{ security_ssh_config_path }}/01-ansible-ssh-groups.conf"
@@ -44,24 +51,43 @@
   when: security_ssh_allowed_groups | length > 0
   notify: restart ssh
 
+- name: Remove the list of allowed ssh groups when it is empty.
+  ansible.builtin.file:
+    path: "{{ security_ssh_config_path }}/01-ansible-ssh-groups.conf"
+    state: absent
+  when: security_ssh_allowed_groups | length == 0
+  notify: restart ssh
+
 - name: Add configured user accounts to passwordless sudoers.
   ansible.builtin.template:
     src: passwordless.j2
     dest: /etc/sudoers.d/passwordless
     validate: 'visudo -cf %s'
-    mode: 0640
+    mode: "0440"
     owner: root
     group: root
   with_items: "{{ security_sudoers_passwordless }}"
   when: security_sudoers_passwordless | length > 0
+
+- name: Remove the passwordless sudoers file when its list is empty.
+  ansible.builtin.file:
+    path: /etc/sudoers.d/passwordless
+    state: absent
+  when: security_sudoers_passwordless | length == 0
 
 - name: Add configured user accounts to passworded sudoers.
   ansible.builtin.template:
     src: passworded.j2
     dest: /etc/sudoers.d/passworded
     validate: 'visudo -cf %s'
-    mode: 0640
+    mode: "0440"
     owner: root
     group: root
   with_items: "{{ security_sudoers_passworded }}"
   when: security_sudoers_passworded | length > 0
+
+- name: Remove the passworded sudoers file when its list is empty.
+  ansible.builtin.file:
+    path: /etc/sudoers.d/passworded
+    state: absent
+  when: security_sudoers_passworded | length == 0

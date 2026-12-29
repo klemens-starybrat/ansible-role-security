@@ -5,7 +5,7 @@ name: CI
   push:
     branches:
       - develop
-  # Only runs once this file is on the default branch, and tests that branch.
+  # Runs on the default branch only, which must be develop.
   schedule:
     - cron: "30 4 * * 4"
 
