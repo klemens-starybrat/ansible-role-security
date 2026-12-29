@@ -46,13 +46,13 @@ Security settings for SSH authentication. It's best to leave these set to `"no"`
     # - bob
     # - charlie
 
-A list of users allowed to connect to the host over SSH.  If no user is defined in the list, the task will be skipped.
+A list of users allowed to connect to the host over SSH. If the list is empty, any restriction this role set earlier is removed.
 
     security_ssh_allowed_groups: []
     # - admins
     # - devs
 
-A list of groups allowed to connect to the host over SSH.  If no group is defined in the list, the task will be skipped.
+A list of groups allowed to connect to the host over SSH. If the list is empty, any restriction this role set earlier is removed.
 
     security_sshd_state: started
 
@@ -65,7 +65,7 @@ The state of the `restart ssh` handler. Typically this should remain `restarted`
     security_sudoers_passwordless: []
     security_sudoers_passworded: []
 
-A list of users who should be added to the sudoers file so they can run any command as root (via `sudo`) either without a password or requiring a password for each command, respectively.
+A list of users who should be added to the sudoers file so they can run any command as root (via `sudo`) either without a password or requiring a password for each command, respectively. The role owns `/etc/sudoers.d/passwordless` and `/etc/sudoers.d/passworded`, and removes each file when its list is empty.
 
     security_autoupdate_enabled: true
 

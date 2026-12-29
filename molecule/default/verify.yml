@@ -48,6 +48,10 @@
           - "'(ALL) NOPASSWD: ALL' in sudo_rights.results[0].stdout"
           - "'(ALL) ALL' in sudo_rights.results[1].stdout"
 
+    - name: Check the syntax, owner and mode of all sudoers files.
+      ansible.builtin.command: visudo -c
+      changed_when: false
+
     - name: Check automatic updates (Debian).
       when: ansible_facts.os_family == 'Debian'
       block:
@@ -79,3 +83,38 @@
         - name: Check that updates are applied, not only downloaded.
           ansible.builtin.command: grep -Eq '^apply_updates\s*=\s*yes' /etc/dnf/automatic.conf
           changed_when: false
+
+- name: Apply the role again with empty user and group lists
+  hosts: all
+  gather_facts: true
+
+  vars:
+    security_ssh_port: 2849
+
+  roles:
+    - role: klemens-starybrat.security
+
+- name: Verify that emptied lists revoke access
+  hosts: all
+  gather_facts: false
+
+  tasks:
+    - name: Read the effective sshd configuration.
+      ansible.builtin.command: sshd -T
+      changed_when: false
+      register: sshd_config
+
+    - name: Check that the SSH user and group restrictions are gone.
+      ansible.builtin.assert:
+        that:
+          - "'port 2849' in sshd_config.stdout_lines"
+          - sshd_config.stdout_lines | select('match', 'allow(users|groups) ') | length == 0
+
+    - name: List sudo rights of the removed users.
+      ansible.builtin.command: "sudo -l -U {{ item }}"
+      changed_when: false
+      failed_when: "'is not allowed to run sudo' not in sudo_rights.stdout ~ sudo_rights.stderr"
+      register: sudo_rights
+      loop:
+        - nobody
+        - daemon
