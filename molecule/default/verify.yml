@@ -1,0 +1,81 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: true
+
+  tasks:
+    - name: Read the effective sshd configuration.
+      ansible.builtin.command: sshd -T
+      changed_when: false
+      register: sshd_config
+
+    - name: Check that the SSH drop-in files take effect.
+      ansible.builtin.assert:
+        that: item in sshd_config.stdout_lines
+        quiet: true
+      loop:
+        - port 2849
+        - passwordauthentication no
+        - permitrootlogin no
+        - x11forwarding no
+        - allowtcpforwarding no
+        - allowagentforwarding no
+        - allowusers nobody
+        - allowgroups daemon
+
+    - name: Check that sshd listens on the configured port.
+      ansible.builtin.wait_for:
+        port: 2849
+        timeout: 10
+
+    - name: Check that sshd no longer listens on the default port.
+      ansible.builtin.wait_for:
+        port: 22
+        state: stopped
+        timeout: 10
+
+    - name: List sudo rights of the configured users.
+      ansible.builtin.command: "sudo -l -U {{ item }}"
+      changed_when: false
+      register: sudo_rights
+      loop:
+        - nobody
+        - daemon
+
+    - name: Check the sudo rights.
+      ansible.builtin.assert:
+        that:
+          - "'(ALL) NOPASSWD: ALL' in sudo_rights.results[0].stdout"
+          - "'(ALL) ALL' in sudo_rights.results[1].stdout"
+
+    - name: Check automatic updates (Debian).
+      when: ansible_facts.os_family == 'Debian'
+      block:
+        - name: Read the effective apt configuration.
+          ansible.builtin.command: apt-config dump
+          changed_when: false
+          register: apt_config
+
+        - name: Check that unattended upgrades are enabled.
+          ansible.builtin.assert:
+            that: item in apt_config.stdout_lines
+            quiet: true
+          loop:
+            - 'APT::Periodic::Update-Package-Lists "1";'
+            - 'APT::Periodic::Unattended-Upgrade "1";'
+            - 'Unattended-Upgrade::Automatic-Reboot "false";'
+
+        - name: Check that needrestart accepts its configuration.
+          ansible.builtin.command: perl -c /etc/needrestart/conf.d/autorestart.conf
+          changed_when: false
+
+    - name: Check automatic updates (RedHat).
+      when: ansible_facts.os_family == 'RedHat'
+      block:
+        - name: Check that the dnf-automatic timer is enabled.
+          ansible.builtin.command: systemctl is-enabled dnf-automatic.timer
+          changed_when: false
+
+        - name: Check that updates are applied, not only downloaded.
+          ansible.builtin.command: grep -Eq '^apply_updates\s*=\s*yes' /etc/dnf/automatic.conf
+          changed_when: false
