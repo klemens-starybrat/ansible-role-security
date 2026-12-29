@@ -1,6 +1,7 @@
 Port {{ security_ssh_port }}
 PasswordAuthentication {{ security_ssh_password_authentication }}
 PermitRootLogin {{ security_ssh_permit_root_login }}
+GSSAPIAuthentication {{ security_ssh_gss_api_authentication }}
 X11Forwarding {{ security_ssh_x11_forwarding }}
 AllowTcpForwarding {{ security_ssh_tcp_forwarding }}
 AllowAgentForwarding {{ security_ssh_agent_forwarding }}

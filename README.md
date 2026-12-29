@@ -35,6 +35,7 @@ The port through which you'd like SSH to be accessible. The default is port 22, 
 
     security_ssh_password_authentication: "no"
     security_ssh_permit_root_login: "no"
+    security_ssh_gss_api_authentication: "no"
     security_ssh_x11_forwarding: "no"
     security_ssh_tcp_forwarding: "no"
     security_ssh_agent_forwarding: "no"
