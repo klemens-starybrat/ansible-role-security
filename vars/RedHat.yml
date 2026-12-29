@@ -1,4 +1,3 @@
 ---
 security_ssh_config_path: /etc/ssh/sshd_config.d
 security_sshd_name: sshd
-security_sshd_handlers: restart ssh
