@@ -4,13 +4,17 @@ name: CI
   pull_request:
   push:
     branches:
-      - master
+      - develop
+  # Only runs once this file is on the default branch, and tests that branch.
   schedule:
     - cron: "30 4 * * 4"
 
+permissions:
+  contents: read
+
 defaults:
   run:
-    working-directory: 'geerlingguy.security'
+    working-directory: 'klemens-starybrat.security'
 
 jobs:
 
@@ -19,12 +23,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the codebase.
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          path: 'geerlingguy.security'
+          path: 'klemens-starybrat.security'
 
       - name: Set up Python 3.
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'  # Can't go to 3.14+ until Ansible 13.x
 
@@ -32,27 +36,34 @@ jobs:
         run: pip3 install yamllint
 
       - name: Lint code.
+        # Rules are inline because ansible-lint rejects upstream's .yamllint file.
         run: |
-          yamllint .
+          yamllint -d '{
+            extends: default,
+            ignore: [.github/workflows/stale.yml],
+            rules: {line-length: {max: 120, level: warning}}
+          }' .
 
   molecule:
     name: Molecule
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         distro:
           - rockylinux9
           - ubuntu2404
+          - ubuntu2604
           - debian13
 
     steps:
       - name: Check out the codebase.
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
-          path: 'geerlingguy.security'
+          path: 'klemens-starybrat.security'
 
       - name: Set up Python 3.
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.13'  # Can't go to 3.14+ until Ansible 13.x
 

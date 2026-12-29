@@ -3,6 +3,18 @@
   hosts: all
   #become: true
 
+  vars:
+    security_ssh_port: 2849
+    security_ssh_allowed_users:
+      - nobody
+    security_ssh_allowed_groups:
+      - daemon
+    security_sudoers_passwordless:
+      - nobody
+    security_sudoers_passworded:
+      - daemon
+    security_autoupdate_restart_services: true
+
   pre_tasks:
     - name: Update apt cache.
       package:
@@ -41,4 +53,4 @@
       when: ansible_facts.distribution == 'Debian'
 
   roles:
-    - role: geerlingguy.security
+    - role: klemens-starybrat.security
