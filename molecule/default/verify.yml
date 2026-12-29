@@ -17,6 +17,7 @@
         - port 2849
         - passwordauthentication no
         - permitrootlogin no
+        - gssapiauthentication no
         - x11forwarding no
         - allowtcpforwarding no
         - allowagentforwarding no
