@@ -12,6 +12,10 @@ name: CI
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: 'klemens-starybrat.security'
+
 jobs:
 
   lint:
@@ -20,6 +24,8 @@ jobs:
     steps:
       - name: Check out the codebase.
         uses: actions/checkout@v7
+        with:
+          path: 'klemens-starybrat.security'
 
       - name: Set up Python 3.
         uses: actions/setup-python@v7
@@ -37,7 +43,35 @@ jobs:
             rules: {line-length: {max: 120, level: warning}}
           }' .
 
-  # Tests all platforms in molecule/default/molecule.yml.
   molecule:
     name: Molecule
-    uses: klemens-starybrat/ansible-role-ci/.github/workflows/molecule.yml@e0d69c0ece08533b43b2904d71cc243bd89fb8a3
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - rockylinux9
+          - ubuntu2404
+          - ubuntu2604
+          - debian13
+
+    steps:
+      - name: Check out the codebase.
+        uses: actions/checkout@v7
+        with:
+          path: 'klemens-starybrat.security'
+
+      - name: Set up Python 3.
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'  # Can't go to 3.14+ until Ansible 13.x
+
+      - name: Install test dependencies.
+        run: pip3 install ansible molecule molecule-plugins[docker] docker
+
+      - name: Run Molecule tests.
+        run: molecule test
+        env:
+          PY_COLORS: '1'
+          ANSIBLE_FORCE_COLOR: '1'
+          MOLECULE_DISTRO: ${{ matrix.distro }}
